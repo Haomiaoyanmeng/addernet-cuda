@@ -1,4 +1,19 @@
-# addernet-cuda
+# AdderNet-CUDA
+
+**English** | [简体中文](README.zh-CN.md)
+
+> Open-sourced an all-addition neural-network acceleration library: <https://github.com/Haomiaoyanmeng/addernet-cuda>
+
+AdderNet ([CVPR 2020](https://arxiv.org/abs/1912.13200)) is a neural network that replaces multiplication with addition — I first noticed it in my first year of PhD studies. Unfortunately, the authors pointed out at the time that there was no corresponding acceleration library (they implemented it in a naive PyTorch way, and it is very slow).
+
+It felt very interesting back then, so, with a learning attitude, I hand-built a CUDA kernel for the all-addition neural network myself. It was 4× faster than the PyTorch naive version (probably the fastest all-addition kernel on the internet at the time), but still about 30× slower than the baseline (an ordinary convolution of the same size in PyTorch).
+
+Until recently, as agents became stronger and stronger, I thought I would try to optimize the things I had not managed before. Two or three rounds of iteration basically reached the iteration ceiling (more than 20× faster than my old version, around 1.4× of the baseline), so I have two fairly natural conclusions for the teachers here to criticize:
+
+1. This directly pronounces the death sentence on AdderNet's application on GPUs. Although the all-addition network turns multiplication into addition, GPUs have no optimization for fp32 addition — addition and multiplication cost the same cycles — but this network has more computation steps (absolute value, negative sign). On edge FPGAs, however, quantization + all-addition can still have a significant advantage.
+2. AI Infra will quickly develop from general-purpose to customized and specialized, and industries whose code is completely closed-loop and whose feedback is completely explicit will quickly be replaced by AI (the same situation as mathematics), becoming an era of big applications for ordinary people!
+
+---
 
 Fast CUDA kernels for **AdderNet** — the ℓ1-distance convolution from
 [*AdderNet: Do We Really Need Multiplications in Deep Learning?*](https://arxiv.org/abs/1912.13200):
